@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sổ Tay Học Tập — StudyHub Demo</title>
+
+  <!-- Font Inter cho giao diện học thuật hiện đại, dễ đọc -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CDN để hiển thị công thức toán học sắc nét -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       1. THANH ĐIỀU HƯỚNG TRÊN CÙNG (TOP HEADER)
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+
+      <!-- Trái: Nút Menu Mobile + Logo -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          aria-label="Mở menu danh mục"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <button type="button" onclick="switchTab('theory')" class="flex items-center gap-2.5 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div class="leading-tight hidden sm:block">
+            <div class="font-bold text-slate-900 dark:text-white text-[15px] tracking-tight">Sổ Tay Học Tập</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">StudyHub • Tài liệu & Bài giải</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Giữa: 3 Tab Menu Chính -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70" aria-label="Phân hệ chính">
+        <button id="tab-btn-theory" onclick="switchTab('theory')" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-md text-xs flex items-center justify-center font-bold bg-brand-100 text-brand-700 dark:bg-brand-600/30 dark:text-brand-200">1</span>
+          <span>Lý thuyết</span>
+        </button>
+        <button id="tab-btn-practice" onclick="switchTab('practice')" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-md text-xs flex items-center justify-center font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-600/30 dark:text-emerald-200">2</span>
+          <span>Bài tập mẫu</span>
+        </button>
+        <button id="tab-btn-custom" onclick="switchTab('custom')" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-md text-xs flex items-center justify-center font-bold bg-rose-100 text-rose-700 dark:bg-rose-600/30 dark:text-rose-200">3</span>
+          <span>Custom (PDF)</span>
+        </button>
+      </nav>
+
+      <!-- Phải: Ô Tìm Kiếm + Nút Cỡ Chữ & Chế Độ Sáng/Tối -->
+      <div class="flex items-center gap-2 flex-1 md:flex-initial justify-end max-w-md">
+        <!-- Ô Tìm kiếm nhanh -->
+        <div class="relative flex-1 sm:w-64">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.25 5.25a7.5 7.5 0 0011.4 11.4z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Tìm bài học, dạng bài, PDF..."
+            class="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition"
+          />
+          <!-- Dropdown kết quả tìm kiếm -->
+          <div id="searchResults" class="hidden absolute right-0 left-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden z-50 max-h-80 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Nút chuyển nhanh cỡ chữ -->
+        <button
+          type="button"
+          onclick="cycleFontSize()"
+          title="Đổi nhanh cỡ chữ (Nhỏ / Mặc định / Lớn)"
+          class="hidden sm:flex items-center justify-center px-2.5 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition"
+        >
+          Aa
+        </button>
+
+        <!-- Nút chuyển chế độ Sáng/Tối -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          onclick="toggleTheme()"
+          title="Chuyển chế độ Sáng / Tối"
+          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 flex items-center justify-center transition shrink-0"
+        >
+          <!-- Icon Mặt trời (hiện ở dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Icon Mặt trăng (hiện ở light mode) -->
+          <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh Tab phụ dành riêng cho Mobile -->
+    <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 bg-slate-50/90 dark:bg-slate-900/90 overflow-x-auto">
+      <button id="m-tab-btn-theory" onclick="switchTab('theory')" class="m-tab-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition">1. Lý thuyết</button>
+      <button id="m-tab-btn-practice" onclick="switchTab('practice')" class="m-tab-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition">2. Bài tập mẫu</button>
+      <button id="m-tab-btn-custom" onclick="switchTab('custom')" class="m-tab-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition">3. Custom (PDF)</button>
+    </div>
+  </header>
+
+  <!-- Overlay tối khi mở Sidebar trên Mobile -->
+  <div id="mobileOverlay" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- =========================================================
+       2. BỐ CỤC 3 CỘT CHÍNH (LEFT SIDEBAR | CONTENT | RIGHT SIDEBAR)
+  ========================================================== -->
+  <div id="layoutContainer" class="flex-1 w-full max-w-[1440px] mx-auto flex transition-all duration-300">
+
+    <!-- CỘT TRÁI: MENU PHÂN CẤP THEO TỪNG PHÂN HỆ -->
+    <aside
+      id="leftSidebar"
+      class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-20 h-screen lg:h-[calc(100vh-4rem)] w-72 xl:w-80 shrink-0 bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col"
+    >
+      <div class="hidden lg:flex justify-end px-3 py-2"><button type="button" onclick="toggleSidebarCollapsed()" aria-label="Thu gọn hoặc mở rộng sidebar" class="px-2 py-1 rounded-lg text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Thu gọn</button></div>
+       <!-- Header của Sidebar trên Mobile -->
+      <div class="lg:hidden flex items-center justify-between px-4 h-14 border-b border-slate-200 dark:border-slate-800">
+        <span class="font-bold text-sm text-slate-800 dark:text-white">Danh mục học tập</span>
+        <button onclick="closeMobileSidebar()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Nội dung Menu động được render bằng JS -->
+      <div id="sidebarContent" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4"></div>
+
+      <!-- Chú thích nhỏ cuối sidebar -->
+      <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+        <span>Kho lưu trữ PDF: Google Drive</span>
+        <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sẵn sàng
+        </span>
+      </div>
+    </aside>
+
+    <!-- CỘT GIỮA: KHU VỰC NỘI DUNG CHÍNH -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 lg:py-8">
+      <div id="mainContent" class="max-w-3xl mx-auto font-size-default transition-all duration-200">
+        <!-- Nội dung bài học / dạng bài / khung xem PDF sẽ được render ở đây -->
+      </div>
+    </main>
+
+    <!-- CỘT PHẢI: MỤC LỤC BÀI VIẾT & BẢNG TÙY CHỈNH GIAO DIỆN (WIKIPEDIA STYLE) -->
+    <aside class="hidden xl:block w-64 shrink-0 border-l border-slate-200/80 dark:border-slate-800/80 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto custom-scroll p-5 space-y-6">
+
+      <!-- Phần 1: Mục lục bài viết (Table of Contents) -->
+      <div>
+        <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mục lục trang</h3>
+          <button onclick="toggleSection('tocList', this)" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">ẩn</button>
+        </div>
+        <nav id="tocList" class="space-y-1.5 text-sm"></nav>
+      </div>
+
+      <!-- Phần 2: Bảng tùy chỉnh Giao diện -->
+      <div>
+        <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Giao diện</h3>
+          <button onclick="toggleSection('appearancePanel', this)" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">ẩn</button>
+        </div>
+
+        <div id="appearancePanel" class="space-y-4 text-sm">
+          <!-- Cỡ chữ -->
+          <div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Cỡ chữ</div>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                <input type="radio" name="fontSize" value="small" onchange="setFontSize('small')" class="accent-brand-600" />
+                <span>Nhỏ</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                <input type="radio" name="fontSize" value="default" checked onchange="setFontSize('default')" class="accent-brand-600" />
+                <span>Mặc định</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                <input type="radio" name="fontSize" value="large" onchange="setFontSize('large')" class="accent-brand-600" />
+                <span>Lớn</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Chiều rộng -->
+          <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800/70">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Chiều rộng</div>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                <input type="radio" name="pageWidth" value="standard" checked onchange="setPageWidth('standard')" class="accent-brand-600" />
+                <span>Tiêu chuẩn</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                <input type="radio" name="pageWidth" value="wide" onchange="setPageWidth('wide')" class="accent-brand-600" />
+                <span>Rộng</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Màu nền -->
+          <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800/70">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Màu nền</div>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                <input type="radio" name="colorMode" value="light" checked onchange="setTheme('light')" class="accent-brand-600" />
+                <span>Sáng</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                <input type="radio" name="colorMode" value="dark" onchange="setTheme('dark')" class="accent-brand-600" />
+                <span>Tối</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300"><input type="radio" name="colorMode" value="system" onchange="setTheme('system')" class="accent-brand-600" /><span>Theo hệ thống</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =========================================================
+       3. MODAL NHÚNG LINK GOOGLE DRIVE (CHO PHẦN 3: CUSTOM PDF)
+  ========================================================== -->
+  <div id="driveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Thử nhúng file PDF từ Google Drive</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Dán đường link chia sẻ từ Google Drive của bạn để xem trực tiếp trong khung đọc PDF.</p>
+        </div>
+        <button onclick="closeDriveModal()" aria-label="Đóng cửa sổ Google Drive" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tên tài liệu hiển thị</label>
+          <input id="driveTitleInput" type="text" placeholder="Ví dụ: Bộ đề ôn thi Chương 1 (Tự giải)" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Đường link Google Drive</label>
+          <input id="driveUrlInput" type="text" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div id="driveErrorMsg" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-lg px-3 py-2"></div>
+
+        <div class="text-xs bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-blue-800 dark:text-blue-200 rounded-xl p-3 leading-relaxed">
+          <strong>Lưu ý:</strong> Để người khác đọc được, hãy đặt quyền chia sẻ file trên Google Drive là <em>"Bất kỳ ai có đường liên kết — Người xem"</em>. Hệ thống sẽ tự động trích xuất <code>FILE_ID</code> và chuyển sang đường dẫn <code>/preview</code>.
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button onclick="closeDriveModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Hủy</button>
+        <button onclick="submitDriveLink()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Nhúng & Xem ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo nhẹ nhàng (thay thế alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl transition-all"></div>
+
+  <!-- =========================================================
+       4. DỮ LIỆU DEMO & LOGIC TƯƠNG TÁC (JAVASCRIPT)
+  ========================================================== -->
+  <script src="js/settings.js"></script>
+  <script src="data/theory.js"></script>
+  <script src="data/practice.js"></script>
+  <script src="data/custom-pdfs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

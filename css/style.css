@@ -1,0 +1,31 @@
+/* Thanh cuộn tinh gọn cho các cột sidebar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    /* Tùy chỉnh cỡ chữ nội dung chính */
+    .font-size-small { font-size: 0.9rem; line-height: 1.65; }
+    .font-size-default { font-size: 1rem; line-height: 1.75; }
+    .font-size-large { font-size: 1.125rem; line-height: 1.85; }
+
+    /* Hiệu ứng giấy A4 cho trình xem PDF mô phỏng */
+    .a4-paper {
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -3px rgba(15, 23, 42, 0.08);
+    }
+    .dark .a4-paper {
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+    }
+
+.sidebar-collapsed { width: 4rem !important; }
+.sidebar-collapsed #sidebarContent, .sidebar-collapsed > div:not(:first-child), .sidebar-collapsed button span { display: none; }
