@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" class="scroll-smooth">
+<html lang="vi" class="scroll-smooth dark:[color-scheme:dark]">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,9 +26,14 @@
               50: '#eff6ff',
               100: '#dbeafe',
               200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
               500: '#2563eb',
               600: '#1d4ed8',
               700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#172554',
+              950: '#0b1838',
             }
           }
         }
@@ -36,11 +41,21 @@
     };
   </script>
 
+  <!-- Áp dụng theme ngay trong <head> để chống chớp trắng (FOUC) -->
+  <script src="js/settings.js"></script>
+
   <!-- KaTeX CDN để hiển thị công thức toán học sắc nét -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Bảo vệ màu gốc trình duyệt & công thức KaTeX ở chế độ tối -->
+  <style>
+    html.dark { color-scheme: dark; }
+    html:not(.dark) { color-scheme: light; }
+    html.dark .katex { color: inherit; }
+  </style>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
@@ -104,7 +119,7 @@
             id="searchInput"
             type="text"
             placeholder="Tìm bài học, dạng bài, PDF..."
-            class="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition"
+            class="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition"
           />
           <!-- Dropdown kết quả tìm kiếm -->
           <div id="searchResults" class="hidden absolute right-0 left-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden z-50 max-h-80 overflow-y-auto custom-scroll"></div>
@@ -126,6 +141,7 @@
           type="button"
           onclick="toggleTheme()"
           title="Chuyển chế độ Sáng / Tối"
+          aria-label="Chuyển chế độ Sáng hoặc Tối"
           class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 flex items-center justify-center transition shrink-0"
         >
           <!-- Icon Mặt trời (hiện ở dark mode) -->
@@ -149,7 +165,7 @@
   </header>
 
   <!-- Overlay tối khi mở Sidebar trên Mobile -->
-  <div id="mobileOverlay" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+  <div id="mobileOverlay" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
 
   <!-- =========================================================
        2. BỐ CỤC 3 CỘT CHÍNH (LEFT SIDEBAR | CONTENT | RIGHT SIDEBAR)
@@ -161,11 +177,13 @@
       id="leftSidebar"
       class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-20 h-screen lg:h-[calc(100vh-4rem)] w-72 xl:w-80 shrink-0 bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col"
     >
-      <div class="hidden lg:flex justify-end px-3 py-2"><button type="button" onclick="toggleSidebarCollapsed()" aria-label="Thu gọn hoặc mở rộng sidebar" class="px-2 py-1 rounded-lg text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Thu gọn</button></div>
-       <!-- Header của Sidebar trên Mobile -->
+      <div class="hidden lg:flex justify-end px-3 py-2">
+        <button type="button" onclick="toggleSidebarCollapsed()" aria-label="Thu gọn hoặc mở rộng sidebar" class="px-2 py-1 rounded-lg text-xs text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Thu gọn</button>
+      </div>
+      <!-- Header của Sidebar trên Mobile -->
       <div class="lg:hidden flex items-center justify-between px-4 h-14 border-b border-slate-200 dark:border-slate-800">
         <span class="font-bold text-sm text-slate-800 dark:text-white">Danh mục học tập</span>
-        <button onclick="closeMobileSidebar()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+        <button onclick="closeMobileSidebar()" aria-label="Đóng menu danh mục" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -250,14 +268,17 @@
             <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Màu nền</div>
             <div class="space-y-1.5">
               <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
-                <input type="radio" name="colorMode" value="light" checked onchange="setTheme('light')" class="accent-brand-600" />
+                <input type="radio" name="colorMode" value="light" onchange="setTheme('light')" class="accent-brand-600" />
                 <span>Sáng</span>
               </label>
               <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
                 <input type="radio" name="colorMode" value="dark" onchange="setTheme('dark')" class="accent-brand-600" />
                 <span>Tối</span>
               </label>
-              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300"><input type="radio" name="colorMode" value="system" onchange="setTheme('system')" class="accent-brand-600" /><span>Theo hệ thống</span></label>
+              <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                <input type="radio" name="colorMode" value="system" checked onchange="setTheme('system')" class="accent-brand-600" />
+                <span>Theo hệ thống</span>
+              </label>
             </div>
           </div>
         </div>
@@ -268,7 +289,7 @@
   <!-- =========================================================
        3. MODAL NHÚNG LINK GOOGLE DRIVE (CHO PHẦN 3: CUSTOM PDF)
   ========================================================== -->
-  <div id="driveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+  <div id="driveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>
@@ -285,11 +306,11 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tên tài liệu hiển thị</label>
-          <input id="driveTitleInput" type="text" placeholder="Ví dụ: Bộ đề ôn thi Chương 1 (Tự giải)" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="driveTitleInput" type="text" placeholder="Ví dụ: Bộ đề ôn thi Chương 1 (Tự giải)" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Đường link Google Drive</label>
-          <input id="driveUrlInput" type="text" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="driveUrlInput" type="text" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
         <div id="driveErrorMsg" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-lg px-3 py-2"></div>
 
@@ -306,15 +327,20 @@
   </div>
 
   <!-- Toast thông báo nhẹ nhàng (thay thế alert) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl transition-all"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-xl transition-all"></div>
 
   <!-- =========================================================
        4. DỮ LIỆU DEMO & LOGIC TƯƠNG TÁC (JAVASCRIPT)
   ========================================================== -->
-  <script src="js/settings.js"></script>
   <script src="data/theory.js"></script>
   <script src="data/practice.js"></script>
   <script src="data/custom-pdfs.js"></script>
   <script src="js/app.js"></script>
+
+  <!-- Vercel Web Analytics (HTML thuần) -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
